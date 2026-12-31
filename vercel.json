@@ -1,1 +1,1 @@
-{"rewrites":[{"source":"/subtitles/:type/:id.json","destination":"/api/subtitles?id=:id"},{"source":"/subtitles/:type/:id/:extra.json","destination":"/api/subtitles?id=:id"}]}
+{"rewrites":[{"source":"/subtitles/:type/:id.json","destination":"/api/subtitles?id=:id"},{"source":"/subtitles/:type/:id/:extra.json","destination":"/api/subtitles?id=:id"},{"source":"/stream/:type/:id.json","destination":"/api/stream?type=:type&id=:id"}]}
