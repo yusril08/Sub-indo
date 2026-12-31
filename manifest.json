@@ -1,1 +1,1 @@
-{"id": "id.senja.subindo", "version": "1.1.0", "name": "Sub Indo Senja", "description": "Subtitle Indonesia terjemahan otomatis + stream hardsub Sub Indo", "resources": ["subtitles", "stream"], "types": ["series", "movie"], "idPrefixes": ["tt"], "catalogs": []}
+{"id": "id.senja.subindo", "version": "1.1.1", "name": "Sub Indo Senja", "description": "Subtitle Indonesia terjemahan otomatis + stream hardsub Sub Indo", "resources": ["subtitles", "stream"], "types": ["series", "movie"], "idPrefixes": ["tt"], "catalogs": [], "behaviorHints": {"p2pNotSupported": true}}
