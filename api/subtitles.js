@@ -32,7 +32,7 @@ function opAbsolute(season, episode) {
 
 async function fetchJson(url) {
   const r = await fetch(url, {
-    headers: { 'User-Agent': 'SubIndoSenja/1.3' },
+    headers: { 'User-Agent': 'SubIndoSenja/1.3.1' },
     signal: AbortSignal.timeout(8000),
   });
   if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -78,8 +78,23 @@ module.exports = async (req, res) => {
       '/subtitles/series/' + id + '.json',
       { signal: AbortSignal.timeout(5000) }).catch(() => {});
   } else if (!url) {
-    url = 'https://stremio-translate.geanpedro.com.br/subtitles/translated/' +
-      tt + '/movie.srt';
+    // Film: subtitle Indonesia asli dari OpenSubtitles bila ada.
+    // (Jalur terjemahan otomatis untuk film tidak pernah dipicu
+    // pembuatannya, jadi file-nya bisa berisi bahasa lain.)
+    try {
+      const data = await fetchJson(
+        'https://opensubtitles-v3.strem.io/subtitles/movie/' + tt + '.json'
+      );
+      const ind = (data.subtitles || []).find((s) => s.lang === 'ind' && s.url);
+      if (ind) url = ind.url;
+    } catch (e) { /* lanjut ke terjemahan otomatis */ }
+    if (!url) {
+      url = 'https://stremio-translate.geanpedro.com.br/subtitles/translated/' +
+        tt + '/movie.srt';
+      fetch('https://stremio-translate.geanpedro.com.br/' + TRANSLATE_CFG +
+        '/subtitles/movie/' + tt + '.json',
+        { signal: AbortSignal.timeout(5000) }).catch(() => {});
+    }
   }
 
   res.setHeader('Cache-Control', 's-maxage=600, stale-while-revalidate=3600');
