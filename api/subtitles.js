@@ -17,6 +17,12 @@ const OP_LOCAL_SRT = {
   486: '/subs/op486-id.srt',
 };
 
+// Offset timestamp per judul (ms, positif = subtitle dimundurkan).
+// tt0304141 Azkaban: subtitle Indonesia maju ~1 detik dari filmnya.
+const SUB_OFFSET_MS = {
+  tt0304141: 1000,
+};
+
 const TRANSLATE_CFG = encodeURIComponent(
   JSON.stringify({ provider: 'Google Translate', translateto: 'Indonesian' })
 );
@@ -95,6 +101,12 @@ module.exports = async (req, res) => {
         '/subtitles/movie/' + tt + '.json',
         { signal: AbortSignal.timeout(5000) }).catch(() => {});
     }
+  }
+
+  if (url && SUB_OFFSET_MS[tt]) {
+    const host = req.headers['x-forwarded-host'] || req.headers.host;
+    url = 'https://' + host + '/api/offset?ms=' + SUB_OFFSET_MS[tt] +
+      '&src=' + encodeURIComponent(url);
   }
 
   res.setHeader('Cache-Control', 's-maxage=600, stale-while-revalidate=3600');
