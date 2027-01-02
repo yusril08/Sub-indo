@@ -41,6 +41,7 @@ const SUB_PINNED = {
   tt0417741: 'https://subs5.strem.io/en/download/subencoding-stremio-utf8/src-api/file/1952244954',
   tt0926084: 'https://subs5.strem.io/en/download/subencoding-stremio-utf8/src-api/file/1954313161',
   tt1201607: 'https://subs5.strem.io/en/download/subencoding-stremio-utf8/src-api/file/1955052395',
+  tt21357150: 'https://subs5.strem.io/en/download/subencoding-stremio-utf8/src-api/file/1962825099',
 };
 
 const TRANSLATE_CFG = encodeURIComponent(
