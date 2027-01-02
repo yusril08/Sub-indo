@@ -28,6 +28,21 @@ const SUB_RETIME = {
   tt0304141: '/api/retime-azkaban',
 };
 
+// Film dengan kandidat subtitle Indonesia teatrikal yang dipin manual,
+// karena kandidat pertama OpenSubtitles timing-nya salah versi.
+// tt0417741 Half-Blood Prince: kandidat pertama PAL (drift s.d. 5m41d),
+//   pin id 3609080 (1448 cue, dialog terakhir 2:23:05 = teatrikal).
+// tt0926084 Deathly Hallows Part 1: kandidat pertama 16-67 dtk terlalu
+//   awal, pin id 5735149 (1277 cue, dialog terakhir 2:12:01).
+// tt1201607 Deathly Hallows Part 2: kandidat pertama 47-79 dtk terlalu
+//   awal + cue jarang (530), pin id 6470058 (926 cue, epilog lengkap
+//   s.d. 1:57:20).
+const SUB_PINNED = {
+  tt0417741: 'https://subs5.strem.io/en/download/subencoding-stremio-utf8/src-api/file/1952244954',
+  tt0926084: 'https://subs5.strem.io/en/download/subencoding-stremio-utf8/src-api/file/1954313161',
+  tt1201607: 'https://subs5.strem.io/en/download/subencoding-stremio-utf8/src-api/file/1955052395',
+};
+
 const TRANSLATE_CFG = encodeURIComponent(
   JSON.stringify({ provider: 'Google Translate', translateto: 'Indonesian' })
 );
@@ -92,13 +107,17 @@ module.exports = async (req, res) => {
     // Film: subtitle Indonesia asli dari OpenSubtitles bila ada.
     // (Jalur terjemahan otomatis untuk film tidak pernah dipicu
     // pembuatannya, jadi file-nya bisa berisi bahasa lain.)
-    try {
-      const data = await fetchJson(
-        'https://opensubtitles-v3.strem.io/subtitles/movie/' + tt + '.json'
-      );
-      const ind = (data.subtitles || []).find((s) => s.lang === 'ind' && s.url);
-      if (ind) url = ind.url;
-    } catch (e) { /* lanjut ke terjemahan otomatis */ }
+    // Kandidat yang dipin manual menang atas kandidat pertama.
+    if (SUB_PINNED[tt]) url = SUB_PINNED[tt];
+    if (!url) {
+      try {
+        const data = await fetchJson(
+          'https://opensubtitles-v3.strem.io/subtitles/movie/' + tt + '.json'
+        );
+        const ind = (data.subtitles || []).find((s) => s.lang === 'ind' && s.url);
+        if (ind) url = ind.url;
+      } catch (e) { /* lanjut ke terjemahan otomatis */ }
+    }
     if (!url) {
       url = 'https://stremio-translate.geanpedro.com.br/subtitles/translated/' +
         tt + '/movie.srt';
