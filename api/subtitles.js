@@ -18,9 +18,14 @@ const OP_LOCAL_SRT = {
 };
 
 // Offset timestamp per judul (ms, positif = subtitle dimundurkan).
-// tt0304141 Azkaban: subtitle Indonesia maju ~1 detik dari filmnya.
-const SUB_OFFSET_MS = {
-  tt0304141: 1000,
+const SUB_OFFSET_MS = {};
+
+// Judul dengan endpoint retime khusus.
+// tt0304141 Azkaban: satu-satunya subtitle Indonesia native timing-nya
+// Extended Version, sedangkan clip teatrikal (2:21:42) butuh timing
+// teatrikal; teks Indonesia yang sama di-retime di api/retime-azkaban.js.
+const SUB_RETIME = {
+  tt0304141: '/api/retime-azkaban',
 };
 
 const TRANSLATE_CFG = encodeURIComponent(
@@ -103,7 +108,10 @@ module.exports = async (req, res) => {
     }
   }
 
-  if (url && SUB_OFFSET_MS[tt]) {
+  if (SUB_RETIME[tt] && parts.length === 1) {
+    const host = req.headers['x-forwarded-host'] || req.headers.host;
+    url = 'https://' + host + SUB_RETIME[tt];
+  } else if (url && SUB_OFFSET_MS[tt]) {
     const host = req.headers['x-forwarded-host'] || req.headers.host;
     url = 'https://' + host + '/api/offset?ms=' + SUB_OFFSET_MS[tt] +
       '&src=' + encodeURIComponent(url);
